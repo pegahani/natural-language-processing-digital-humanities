@@ -9,7 +9,7 @@
 | `slides/lecture1.tex` | Beamer slides (build with `latexmk -pdf lecture1.tex`) |
 | `slides/figures/` | Figures used by the slides (reused from last year's introduction) |
 | `td/TD1-first-contact-with-text.ipynb` | Student notebook: exercises + homework 1 |
-| `td/TD1-first-contact-with-text-SOLUTION.ipynb` | Teacher version with solutions (do not distribute before the session) |
+| `td/TD1-first-contact-with-text-SOLUTION.ipynb` | Version with solutions, shared with students from the first session |
 | `td/data/les-trois-mousquetaires.txt` | Backup copy of the novel (Project Gutenberg #13951, public domain), in case the download fails |
 
 ## Lecture plan (≈ 90 min)
