@@ -1,0 +1,911 @@
+% !TEX root = lecture1.tex
+% Lecture 1 -- Introduction to NLP
+% Based on last year's introduction deck (NLP--Digital-Humanities/lecture-notes/introduction),
+% trimmed, reorganised, and enriched with worked examples.
+% Timing: ~90 min of teaching, then 15 min break, then 75 min hands-on (td/TD1).
+
+\documentclass[aspectratio=169]{beamer}
+
+\usetheme{Madrid}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[safe]{tipa}
+% long s of old prints, drawn with the IPA "esh" glyph, which looks the same
+\DeclareUnicodeCharacter{017F}{\textipa{S}}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes, calc}
+
+\definecolor{myred}{RGB}{153,0,0}
+% plain red titles on neutral (white / light grey) backgrounds
+\setbeamercolor{frametitle}{fg=red, bg=white}
+\setbeamercolor{block title}{fg=red, bg=gray!15}
+\setbeamercolor{block body}{bg=gray!5}
+\setbeamercolor{block title example}{fg=white, bg=green!45!black}
+\setbeamercolor{block body example}{bg=green!5}
+\setbeamercolor{section in head/foot}{fg=red}
+\setbeamercolor{section in toc}{fg=red}
+\setbeamertemplate{navigation symbols}{}
+
+% ---------- small helpers ----------
+% "Your turn": a question to the class
+\newcommand{\yourturn}[1]{%
+  \begin{alertblock}{Your turn}#1\end{alertblock}}
+% input -> task -> output diagram, used for every application
+\newcommand{\inout}[3]{%
+  \begin{center}
+  \begin{tikzpicture}[box/.style={draw, rounded corners, align=center,
+        minimum height=1.3cm, font=\small}]
+    \node[box, fill=blue!5, text width=4.2cm] (in) {#1};
+    \node[box, fill=red!10, text width=2.4cm, right=0.6cm of in] (t) {\textbf{#2}};
+    \node[box, fill=green!8, text width=4.2cm, right=0.6cm of t] (out) {#3};
+    \draw[-Latex, thick] (in) -- (t);
+    \draw[-Latex, thick] (t) -- (out);
+  \end{tikzpicture}
+  \end{center}}
+% colours for named entities
+\newcommand{\per}[1]{\textcolor{red}{\textbf{#1}}}
+\newcommand{\loc}[1]{\textcolor{magenta}{\textbf{#1}}}
+\newcommand{\org}[1]{\textcolor{green!50!black}{\textbf{#1}}}
+\newcommand{\dat}[1]{\textcolor{blue}{\textbf{#1}}}
+
+\AtBeginSection[]{
+  \begin{frame}{Lecture plan}
+    \tableofcontents[currentsection]
+  \end{frame}}
+
+\title[NLP for Humanités Numériques]{Natural Language Processing\\
+       Master in Humanités Numériques\\
+       Lecture 1: Introduction}
+\subtitle[NLP for DH]{NLP for Humanités Numériques}
+\author[Pegah Alizadeh]{Pegah Alizadeh \\
+        \url{https://pegahani.github.io/} \\
+        \url{pegah.alizadeh@univ-lyon2.fr}\\
+        laboratoire ERIC, Université Lyon 2}
+\date{}
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}
+  \titlepage
+  \vspace{-1.2cm}
+  \begin{columns}
+    \column{0.25\textwidth}\centering
+      \includegraphics[width=0.6\textwidth]{./figures/logo-lyon2.png}
+    \column{0.25\textwidth}\centering
+      \includegraphics[width=0.6\textwidth]{./figures/logo-lyon3.png}
+    \column{0.25\textwidth}\centering
+      \includegraphics[width=0.6\textwidth]{./figures/logo-ensibb.png}
+  \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Welcome to the course}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{What we hope to achieve in this course}
+  By the end of the course, you should be able to:
+  \begin{itemize}
+    \item understand the main concepts and methods of NLP
+    \item recognise the main challenges of working with text
+    \item implement basic NLP methods in Python
+    \item use existing NLP tools and libraries on your own texts
+    \item critically evaluate NLP results and applications
+  \end{itemize}
+  \vspace{0.3cm}
+  \begin{exampleblock}{Our approach}
+    Examples first, intuition second, formulas only when they help.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{How a session works}
+  \begin{center}
+  \begin{tikzpicture}[seg/.style={draw, rounded corners, minimum height=1.2cm,
+        align=center, font=\small}]
+    \node[seg, fill=blue!10, minimum width=6cm] (a) {\textbf{Lecture}\\1h30};
+    \node[seg, fill=gray!15, minimum width=1.2cm, right=0cm of a] (b) {Break\\15'};
+    \node[seg, fill=green!12, minimum width=5cm, right=0cm of b] (c) {\textbf{Hands-on (TD)}\\1h15};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item 7 sessions of 3 hours (21 hours in total)
+    \item Programming language: \textbf{Python}, in Jupyter notebooks
+    \begin{itemize}
+      \item easiest: \textbf{Google Colab} (nothing to install), or
+      \item install Python + Jupyter on your computer
+    \end{itemize}
+    \item Every TD you don't finish in class becomes a homework
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Evaluation}
+  \begin{itemize}
+    \item \textbf{40\%}: assignments (TDs and homeworks)
+    \item \textbf{60\%}: final exam
+  \end{itemize}
+  \vspace{0.3cm}
+  \begin{block}{Tips}
+    \begin{itemize}
+      \item Run every notebook cell yourself, even if it is already solved.
+      \item Change the inputs (your own sentences, your own texts) and see what happens.
+      \item Questions are welcome at any time.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Course contents (provisional)}
+  \begin{enumerate}
+    \item \textbf{Introduction: what is NLP?} \hfill \textit{today}
+    \item Collecting textual data (APIs, RSS, web scraping)
+    \item Representing texts: from bag-of-words to TF--IDF and word embeddings
+    \item Machine learning for text classification
+    \item Neural networks for text
+    \item Large language models (LLMs)
+    \item Information retrieval and retrieval-augmented generation (RAG)
+  \end{enumerate}
+  \vspace{0.2cm}
+  \small\textit{The plan may be adapted to how the course progresses.}
+\end{frame}
+
+\begin{frame}{Resources}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textcolor{red}{\textbf{Main textbook}}
+    \begin{itemize}\small
+      \item D.~Jurafsky \& J.~H.~Martin,
+            \textit{Speech and Language Processing} (3rd ed.\ draft),
+            free online:\\ \url{https://web.stanford.edu/~jurafsky/slp3/}
+    \end{itemize}
+    \textcolor{red}{\textbf{Reference books}}
+    \begin{itemize}\small
+      \item S.~Bird, E.~Klein, E.~Loper, \textit{Natural Language Processing
+            with Python} (free: \url{https://www.nltk.org/book/})
+      \item F.~Karsdorp, M.~Kestemont, A.~Riddell,
+            \textit{Humanities Data Analysis: Case Studies with Python}
+      \item J.~Eisenstein, \textit{Introduction to Natural Language Processing}
+    \end{itemize}
+    \column{0.5\textwidth}
+    \textcolor{red}{\textbf{Online, learn by doing}}
+    \begin{itemize}\small
+      \item spaCy course: \url{https://course.spacy.io}
+      \item Hugging Face course: \url{https://huggingface.co/learn}
+      \item Programming Historian (also in French):\\
+            \url{https://programminghistorian.org}
+      \item M.~Walsh, \textit{Introduction to Cultural Analytics \& Python}:\\
+            \url{https://melaniewalsh.github.io/Intro-Cultural-Analytics/}
+    \end{itemize}
+    \textcolor{red}{\textbf{Videos}}
+    \begin{itemize}\small
+      \item \url{https://www.youtube.com/watch?v=M7SWr5xObkA}
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{What is NLP?}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Warm-up}
+  \yourturn{
+    \begin{itemize}
+      \item Which tools that ``understand'' language did you use \textbf{today}?
+      \item What did they do well? Where did they fail?
+    \end{itemize}
+  }
+  \vspace{0.4cm}
+  \pause
+  Some answers: spell checker, autocomplete on your phone, Google search,
+  DeepL / Google Translate, spam filter, voice assistant, ChatGPT / Le Chat, \dots
+
+  \vspace{0.3cm}
+  \centering\large All of these are \textbf{NLP}.
+\end{frame}
+
+\begin{frame}{What is Natural Language Processing?}
+  \begin{columns}
+    \column{0.7\textwidth}
+    \begin{itemize}
+      \item ``The set of methods for making human language
+            accessible to computers.''\\ \hfill \textit{(Jacob Eisenstein)}
+      \vspace{0.2cm}
+      \item ``The field at the intersection of computer science
+            (artificial intelligence) and linguistics.''\\ \hfill \textit{(Christopher Manning)}
+      \vspace{0.2cm}
+      \item ``Making computers understand natural language to do tasks humans can do,
+            such as translation, summarization, question answering.''\\
+            \hfill \textit{(Behrooz Mansouri)}
+    \end{itemize}
+    \column{0.25\textwidth}\centering
+      \includegraphics[width=0.45\textwidth]{./figures/Jacob.jpeg}\\[0.15cm]
+      \includegraphics[width=0.45\textwidth]{./figures/christopher.jpeg}\\[0.15cm]
+      \includegraphics[width=0.45\textwidth]{./figures/behrouz.jpeg}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Why do NLP? Two goals, two approaches}
+  \textbf{Two goals}
+  \begin{itemize}
+    \item build \textbf{tools} that process language automatically
+    \item better \textbf{understand} human language and communication
+  \end{itemize}
+  \vspace{0.2cm}
+  \textbf{Two approaches}, illustrated on one task: \textit{find the dates in a text}
+  \vspace{0.1cm}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{Rationalist: write the rules}
+      \small An expert writes: \textit{``a number, then a month name, then 4 digits''}\\
+      \texttt{\footnotesize [0-9]+ (janvier|février|...) [0-9]\{4\}}\\
+      \textcolor{green!50!black}{+} transparent \quad \textcolor{red}{--} misses ``le 1er mai''
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Empiricist: learn from data}
+      \small Show the computer 10,000 sentences where dates are highlighted;
+      it learns the patterns itself.\\
+      \textcolor{green!50!black}{+} robust \quad \textcolor{red}{--} needs data, harder to explain
+    \end{block}
+  \end{columns}
+  \vspace{0.2cm}
+  \centering\small Modern NLP is mostly empiricist (machine learning), but rules are still useful.
+\end{frame}
+
+\begin{frame}{Related areas}
+  \begin{columns}[T]
+    \column{0.45\textwidth}
+    \textbf{Computer science}
+    \begin{itemize}
+      \item Artificial intelligence
+      \item Formal language (automata) theory
+      \item Machine learning, deep learning
+      \item Data science
+    \end{itemize}
+    \column{0.45\textwidth}
+    \textbf{Language and mind}
+    \begin{itemize}
+      \item Linguistics
+      \item Psycholinguistics
+      \item Cognitive science
+      \item Philosophy of language
+    \end{itemize}
+  \end{columns}
+  \vspace{0.4cm}
+  \centering
+  \textit{and, for us: the humanities, which bring the texts and the questions.}
+\end{frame}
+
+\begin{frame}{Data processing or language processing?}
+  \begin{itemize}
+    \item The Unix program \texttt{wc} counts the \textbf{bytes}, \textbf{lines} and \textbf{words} of a file.
+    \item Counting bytes and lines: ordinary \textbf{data processing}.
+    \item Counting \textbf{words}: you need to know \textit{what a word is}
+          $\rightarrow$ this is already \textbf{language processing}!
+  \end{itemize}
+  \vspace{0.3cm}
+  \yourturn{How many words are in this sentence?\\[0.15cm]
+    \centering \large ``L'homme d'aujourd'hui vit à New York depuis 2 ans, n'est-ce pas ?''}
+\end{frame}
+
+\begin{frame}{Let's count: it depends on the rules!}
+  \centering
+  ``L'homme d'aujourd'hui vit à New York depuis 2 ans, n'est-ce pas ?''
+  \vspace{0.3cm}
+
+  \small
+  \begin{tabular}{p{3.3cm}p{9.5cm}c}
+    \toprule
+    \textbf{Rule} & \textbf{Result} & \textbf{Count}\\
+    \midrule
+    Split on spaces &
+      \texttt{L'homme | d'aujourd'hui | vit | à | New | York | depuis | 2 | ans, | n'est-ce | pas | ?} & 12\\[0.2cm]
+    Split on spaces \emph{and} punctuation &
+      \texttt{L | homme | d | aujourd | hui | vit | à | New | York | depuis | 2 | ans | n | est | ce | pas} & 16\\[0.2cm]
+    A French tokenizer &
+      \texttt{L' | homme | d' | aujourd'hui | vit | à | New | York | depuis | 2 | ans | , | n' | est | -ce | pas | ?} & 17\\[0.2cm]
+    What a human means &
+      \texttt{l'homme | d'aujourd'hui | vit | à | New~York | depuis | 2 | ans | n'est-ce~pas} & 9?\\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.3cm}
+
+  \normalsize
+  The units we cut text into are called \textbf{tokens}.
+  Choosing them is the first decision of every NLP pipeline.
+  \hfill \textit{You will try this in the TD.}
+\end{frame}
+
+\begin{frame}{Real corpora are annotated}
+  \begin{columns}
+    \column{0.45\textwidth}
+    \begin{itemize}
+      \item A \textbf{corpus} = a collection of texts gathered for a study
+      \item Corpora are often \textbf{annotated}: tokens, speakers, pauses, parts of speech, entities, \dots
+      \item Example on the right: a transcribed spoken French conversation, in XML,
+            one \texttt{<token>} per word, with pauses and overlaps
+    \end{itemize}
+    \column{0.5\textwidth}\centering
+      \includegraphics[height=0.75\textheight]{./figures/token.png}
+  \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Where does textual data come from?}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{A huge source of textual data}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{The web}
+    \begin{itemize}\small
+      \item newspapers and magazines
+      \item blogs and forums
+      \item e-commerce reviews (Amazon, Allociné, \dots)
+      \item encyclopedias (Wikipedia, Wikisource, \dots)
+    \end{itemize}
+    \textbf{Social media}
+    \begin{itemize}\small
+      \item X (Twitter), Reddit, LinkedIn, Facebook, \dots
+    \end{itemize}
+    \column{0.5\textwidth}
+    \textbf{Open data and archives}
+    \begin{itemize}\small
+      \item \url{https://data.gouv.fr}
+      \item \url{https://gallica.bnf.fr} (digitised books, press, manuscripts)
+      \item \url{https://archives.paris.fr}
+      \item Project Gutenberg, Wikisource
+    \end{itemize}
+    \textbf{Digital humanities corpora}
+    \begin{itemize}\small
+      \item historical and literary texts
+      \item linguistic corpora (spoken, written, annotated)
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{News articles: \textit{what is this text about?}}
+  \centering
+  \includegraphics[width=0.75\textwidth,height=0.78\textheight,keepaspectratio]{./figures/le-monde.png}
+\end{frame}
+
+\begin{frame}{Public debates: \textit{what do people think about a topic?}}
+  \centering
+  \includegraphics[width=0.8\textwidth,height=0.78\textheight,keepaspectratio]{./figures/climate-change.png}
+\end{frame}
+
+\begin{frame}{Social media: \textit{short, noisy, full of emojis and hashtags}}
+  \centering
+  \includegraphics[height=0.8\textheight]{./figures/twitter.png}
+\end{frame}
+
+\begin{frame}{Customer reviews: \textit{positive or negative?}}
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.78\textheight,keepaspectratio]{./figures/amazon.png}
+\end{frame}
+
+\begin{frame}{Forums: \textit{who answers whom? who is influential?}}
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.78\textheight,keepaspectratio]{./figures/reddit.png}
+\end{frame}
+
+\begin{frame}{Scientific papers: \textit{find the right paper among millions}}
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.78\textheight,keepaspectratio]{./figures/scientific-paper.png}
+\end{frame}
+
+\begin{frame}{Old documents: text is not always clean}
+  When a printed page is digitised, an \textbf{OCR} system (optical character recognition)
+  turns the image into text. On old documents, it makes mistakes.
+  \vspace{0.3cm}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{What was printed (1844)}
+      \small Le lendemain, d'Artagnan se rendit chez M.~de Tréville.
+      Il étoit fort inquiet, car il connoiſſoit le caractère du cardinal.
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{alertblock}{What the OCR may produce}
+      \small Le lende-main, d'Artagnan fe rendit chez M. de Tré ville.
+      Il étoit fort inquiet, car il connoiffoit Ie caractère du cardi- nal.
+    \end{alertblock}
+  \end{columns}
+  \vspace{0.3cm}
+  \small\textit{(constructed example)}
+  \yourturn{Find the 6 problems. Which ones come from the OCR, and which from the old spelling?}
+\end{frame}
+
+\begin{frame}{Big data: volume, velocity, variety}
+  \begin{columns}
+    \column{0.45\textwidth}
+    \begin{itemize}
+      \item \textbf{V}olume: huge amounts
+      \item \textbf{V}elocity: produced continuously
+      \item \textbf{V}ariety: text, images, video, audio, tags, \dots
+    \end{itemize}
+    \vspace{0.3cm}
+    Orders of magnitude:
+    \begin{itemize}\small
+      \item Wikipedia: $> 60$ million articles in $> 300$ languages
+      \item Google: $> 5$ trillion searches per year
+      \item Gallica: $> 10$ million digitised documents
+    \end{itemize}
+    \column{0.55\textwidth}\centering
+      \includegraphics[width=\textwidth]{figures/anual_size_data.png}\\
+      \scriptsize Forecast made in 2018. 1 zettabyte $= 10^{21}$ bytes.
+  \end{columns}
+  \vspace{0.2cm}
+  \centering
+  No human can read all this $\Rightarrow$ we need computers to help us \textbf{read}.
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Why is NLP hard?}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Some key difficulties}
+  \begin{enumerate}
+    \item \textbf{Ambiguity}: one form, several meanings
+    \item \textbf{Variation}: one meaning, many forms (synonyms, old spellings, slang, errors, \dots)
+    \item \textbf{Hidden links} between words (who is ``she''?)
+    \item \textbf{Context and world knowledge}
+    \item \textbf{Comparing texts}: similar according to what?
+  \end{enumerate}
+  \vspace{0.3cm}
+  \centering
+  Humans solve all of these without noticing. Computers don't.\\
+  Let's see one example of each.
+\end{frame}
+
+\begin{frame}{1. Ambiguity of words}
+  \begin{itemize}
+    \item ``J'ai rendez-vous avec mon \textbf{avocat}.'' \hfill lawyer
+    \item ``Je mange un \textbf{avocat}.'' \hfill avocado
+    \vspace{0.3cm}
+    \item ``Une \textbf{pièce} d'or.'' \hfill coin
+    \item ``Il entra dans la \textbf{pièce}.'' \hfill room
+    \item ``Une \textbf{pièce} de Molière.'' \hfill play
+  \end{itemize}
+  \vspace{0.3cm}
+  One word form with several meanings = \textbf{polysemy}.
+  \yourturn{Find another French or English word with at least 3 meanings.}
+\end{frame}
+
+\begin{frame}{1. Ambiguity of structure}
+  \begin{center}
+    \large ``He sees the boy with his glasses.''
+  \end{center}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{Reading 1}
+      He [sees [the boy with his glasses]]\\
+      \small $\rightarrow$ the \textit{boy} wears the glasses
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Reading 2}
+      He [sees [the boy]] [with his glasses]\\
+      \small $\rightarrow$ \textit{he} uses his glasses to see
+    \end{block}
+  \end{columns}
+  \vspace{0.4cm}
+  \begin{center}
+    \large ``La petite brise la glace.''
+  \end{center}
+  \begin{columns}[T]
+    \column{0.48\textwidth}\centering
+      [La petite] [brise] [la glace]\\
+      \small the little girl breaks the ice
+    \column{0.48\textwidth}\centering
+      [La petite brise] [la] [glace]\\
+      \small the light breeze freezes her
+  \end{columns}
+\end{frame}
+
+\begin{frame}{2. Variation: one meaning, many forms}
+  \begin{columns}[T]
+    \column{0.32\textwidth}
+    \textbf{Synonyms}
+    \begin{itemize}\small
+      \item voiture
+      \item automobile
+      \item auto
+      \item bagnole, caisse
+    \end{itemize}
+    \column{0.32\textwidth}
+    \textbf{Spelling over time}
+    \begin{itemize}\small
+      \item il étoit $\rightarrow$ il était
+      \item connoissoit $\rightarrow$ connaissait
+      \item sçavoir $\rightarrow$ savoir
+    \end{itemize}
+    \column{0.32\textwidth}
+    \textbf{Online writing}
+    \begin{itemize}\small
+      \item ``mdr'', ``ptdr'' = laughing
+      \item ``jsp'' = je sais pas
+      \item ``trooop bien !!!''
+    \end{itemize}
+  \end{columns}
+  \vspace{0.5cm}
+  \begin{exampleblock}{Consequence}
+    If you search a corpus for ``était'', you will miss every ``étoit''.
+    A computer sees two \emph{different} strings.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{3. Hidden links: who is ``it''?}
+  \begin{itemize}
+    \item ``The trophy doesn't fit in the suitcase because \textbf{it} is too \textbf{big}.''
+          \hfill \textit{it} = ?
+    \item ``The trophy doesn't fit in the suitcase because \textbf{it} is too \textbf{small}.''
+          \hfill \textit{it} = ?
+  \end{itemize}
+  \vspace{0.3cm}
+  \pause
+  \begin{itemize}
+    \item Changing \textbf{one word} changes what ``it'' refers to.
+    \item To answer, you need to know how trophies and suitcases work!
+    \item Finding what a pronoun refers to is called \textbf{coreference resolution}.
+  \end{itemize}
+  \vspace{0.3cm}
+  \yourturn{``Marie a prêté son livre à Sophie parce qu'\textbf{elle} partait en vacances.'' Who is \textit{elle}?}
+\end{frame}
+
+\begin{frame}{4. Context and world knowledge}
+  \yourturn{Positive or negative?}
+  \vspace{0.2cm}
+  \begin{enumerate}
+    \item ``Ce film n'est \textbf{pas mauvais} du tout.''
+    \item ``Génial, encore un lundi sous la pluie\dots''
+    \item ``Le livre est bien mieux que le film.''
+    \item ``Moi qui adore les longs films, j'ai été servi : 3h40.''
+  \end{enumerate}
+  \vspace{0.3cm}
+  \pause
+  \begin{itemize}
+    \item 1: negative words, positive meaning (negation)
+    \item 2: positive word, negative meaning (irony)
+    \item 3: positive \emph{and} negative, about two different things
+    \item 4: depends on who is speaking\dots
+  \end{itemize}
+  \hfill\textit{We will test a sentiment model on these in the TD.}
+\end{frame}
+
+\begin{frame}{5. Comparing texts: similar according to what?}
+  \yourturn{Which two sentences are the most similar?}
+  \begin{enumerate}
+    \item[A.] ``The cat eats the mouse.''
+    \item[B.] ``The mouse eats the cat.''
+    \item[C.] ``A feline devours a small rodent.''
+  \end{enumerate}
+  \pause
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item Same words $\rightarrow$ \textbf{A = B}, but the meaning is opposite!
+    \item Same meaning $\rightarrow$ \textbf{A = C}, but no word in common!
+  \end{itemize}
+  \vspace{0.2cm}
+  \begin{exampleblock}{Take-away}
+    The best \textbf{representation} of a text depends on the task.
+    \hfill \textit{This is the topic of Lecture 3.}
+  \end{exampleblock}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{A short history of NLP}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Where does text mining come from?}
+  \begin{center}
+  \begin{tikzpicture}[b/.style={draw, rounded corners, fill=blue!5, align=center,
+        minimum width=3.2cm, minimum height=1.1cm, font=\small}]
+    \node[b] (ai) {\textbf{Artificial intelligence}\\NLP};
+    \node[b, right=0.5cm of ai] (st) {\textbf{Statistics}\\text statistics};
+    \node[b, right=0.5cm of st] (li) {\textbf{Linguistics}\\computational linguistics};
+    \node[b, fill=green!10, below=1.2cm of st, minimum width=5cm] (tm)
+          {\textbf{Text mining}\\(+ databases, data mining)};
+    \draw[-Latex, thick] (ai) -- (tm);
+    \draw[-Latex, thick] (st) -- (tm);
+    \draw[-Latex, thick] (li) -- (tm);
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{A brief history: from rules to data}
+  \small
+  \begin{tabular}{@{}lp{11cm}@{}}
+    \toprule
+    \textbf{1950s} & Turing test (1950); first machine translation demo, Russian $\rightarrow$ English (Georgetown--IBM, 1954)\\
+    \textbf{1960s} & \textbf{ELIZA}, the first chatbot (1966); disappointing MT results, funding is cut\\
+    \textbf{1970s--80s} & Hand-written rules and grammars, dictionaries, ontologies (WordNet starts in 1985)\\
+    \midrule
+    \textbf{1990s} & \textbf{Statistical} NLP: learning from large corpora; web search engines\\
+    \textbf{2000s} & Machine learning everywhere; statistical Google Translate (2006)\\
+    \midrule
+    \textbf{2010s} & \textbf{Neural networks}: word embeddings (word2vec, 2013), neural translation,
+                     Transformers (2017), BERT (2018)\\
+    \textbf{2020s} & \textbf{Large language models}: GPT-3 (2020), ChatGPT (2022), open models (LLaMA, Mistral, 2023)\\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.3cm}
+
+  \normalsize
+  \centering
+  rationalist (rules) \quad $\Longrightarrow$ \quad empiricist (statistics, then neural networks)
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{What can NLP do? A tour of applications}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Applications of NLP}
+  \begin{columns}[T]
+    \column{0.45\textwidth}
+    \textbf{Find and organise}
+    \begin{itemize}
+      \item Information retrieval
+      \item Text classification
+      \item Sentiment analysis / opinion mining
+    \end{itemize}
+    \textbf{Extract}
+    \begin{itemize}
+      \item Information extraction, named entities
+      \item Question answering
+    \end{itemize}
+    \column{0.45\textwidth}
+    \textbf{Generate}
+    \begin{itemize}
+      \item Summarisation
+      \item Machine translation
+      \item Dialogue systems and chatbots
+    \end{itemize}
+  \end{columns}
+  \vspace{0.4cm}
+  \centering
+  For each one: \textbf{what goes in, what comes out}, and one example.
+\end{frame}
+
+\begin{frame}{Information retrieval}
+  \inout{Query: ``mousquetaires cardinal Richelieu''\\+ millions of documents}
+        {Search engine}
+        {A \textbf{ranked} list of the most relevant documents}
+  \begin{itemize}
+    \item The best-known NLP application: Google, Bing, Qwant, library catalogues, Gallica search
+    \item Two questions: \textit{which documents match?} and \textit{in which order?}
+    \item Results can also be grouped into topics (clustering):
+  \end{itemize}
+  \centering
+  \includegraphics[height=0.3\textheight]{figures/search_interface.png}\\
+  \scriptsize \hfill \textit{How search engines work in detail: Lecture 7.}
+\end{frame}
+
+\begin{frame}{Text classification and sentiment analysis}
+  \inout{``Ce film n'est pas mauvais du tout, je le recommande !''}
+        {Sentiment classifier}
+        {\textbf{positive} (0.93)}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{itemize}\small
+      \item Put a label on a text: spam / not spam, topic, genre, author, period, \dots
+      \item \textbf{Sentiment analysis} (opinion mining): find the emotional tone of a text
+    \end{itemize}
+    \column{0.5\textwidth}\centering
+      \includegraphics[width=\textwidth]{./figures/sentiment-analysis.png}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Information extraction: named entities}
+  \inout{Raw text}
+        {Named entity recognition (NER)}
+        {Text with \per{people}, \loc{places}, \org{organisations}, \dat{dates}}
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item \per{D'Artagnan} quitte \loc{Meung} pour \loc{Paris} en \dat{avril 1625}
+          afin de rejoindre les \org{Mousquetaires du roi}.
+    \vspace{0.2cm}
+    \item \per{Michael Dell} is the CEO of \org{Dell Computer Corporation}
+          and lives in \loc{Austin, Texas}.
+  \end{itemize}
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item Next step: \textbf{relation extraction}, e.g.\ \textit{CEO-of(Michael Dell, Dell)}
+    \item Useful to build indexes, maps, timelines, networks of characters\dots
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Where do the labels come from? Annotation}
+  \begin{columns}
+    \column{0.35\textwidth}
+    \begin{itemize}\small
+      \item To \textbf{learn} NER, a model needs many texts annotated by \textbf{humans}
+      \item Annotation tools make this faster
+      \item Example: \textbf{doccano}, an open-source annotation tool
+    \end{itemize}
+    \vspace{0.2cm}
+    \scriptsize\url{https://github.com/doccano/doccano}
+    \column{0.65\textwidth}\centering
+      \includegraphics[width=\textwidth]{./figures/doccano.png}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Question answering}
+  \inout{``When was Barack Obama born?''\\+ a collection of documents (e.g.\ the web)}
+        {QA system}
+        {``August 4, 1961''}
+  \begin{itemize}
+    \item ``Who was president when Barack Obama was born?'' \hfill John F.\ Kennedy
+          \\\small (needs two steps: find the date, then who was president at that date)
+    \normalsize
+    \item ``How many presidents have there been since Barack Obama was born?''
+  \end{itemize}
+  \yourturn{Why is the last question hard? Is there a single correct answer?}
+  \pause
+  \small The answer \textbf{changes over time}, and depends on interpretation:
+  count Kennedy? count Obama? count a president twice if he served two separate terms?
+\end{frame}
+
+\begin{frame}{Automatic summarisation}
+  \inout{A long article (7,800 characters)}
+        {Summariser}
+        {A few sentences with the main ideas}
+  \centering
+  \includegraphics[height=0.55\textheight]{figures/summarization_example.png}
+\end{frame}
+
+\begin{frame}{Machine translation}
+  \inout{``Tous pour un, un pour tous !''}
+        {Translation model}
+        {``All for one, one for all!''}
+  \begin{itemize}\small
+    \item Word-by-word substitution rarely works: we must translate whole phrases
+    \item Some words have no equivalent; many words have several meanings
+          (\textit{avocat} $\rightarrow$ lawyer or avocado?)
+  \end{itemize}
+  \centering
+  \includegraphics[width=0.85\textwidth]{./figures/machine-translation.png}
+\end{frame}
+
+\begin{frame}{Dialogue systems and chatbots}
+  \begin{columns}
+    \column{0.4\textwidth}
+    \begin{itemize}
+      \item A \textbf{dialogue system} converses with a human user
+      \item Task-oriented: book a train, answer customer questions
+      \item \textbf{Chatbots}: casual, open conversation
+    \end{itemize}
+    \column{0.6\textwidth}
+    \includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{figures/chatbot.jpg}
+  \end{columns}
+  \vspace{0.2cm}
+  \footnotesize Slides adapted from D.~Jurafsky: \url{https://web.stanford.edu/~jurafsky/slp3/}
+\end{frame}
+
+\begin{frame}{ELIZA: Weizenbaum (1966)}
+  \small
+  \begin{itemize}
+    \item An early chatbot based on \textbf{pattern matching} and scripted rules
+          (a rationalist system!)
+    \item It imitates a psychotherapist:
+  \end{itemize}
+  \scriptsize
+  \begin{quote}
+    User: Men are all alike.\\
+    ELIZA: {\color{blue}In what way?}\\
+    User: They're always bugging us about something or other.\\
+    ELIZA: {\color{blue}Can you think of a specific example?}\\
+    User: Well, my boyfriend made me come here.\\
+    ELIZA: {\color{blue}Your boyfriend made you come here?}\\
+    User: He says I'm depressed much of the time.\\
+    ELIZA: {\color{blue}I am sorry to hear you are depressed.}\\
+    \ldots\\
+    User: My father is afraid of everybody.\\
+    ELIZA: {\color{blue}What else comes to mind when you think of your father?}\\
+    User: Bullies.\\
+    ELIZA: {\color{blue}Does that have anything to do with the fact that your boyfriend made you come here?}
+  \end{quote}
+  \footnotesize Slides adapted from D.~Jurafsky: \url{https://web.stanford.edu/~jurafsky/slp3/}
+\end{frame}
+
+\begin{frame}{How does ELIZA work? A rule, by example}
+  \begin{center}
+  \begin{tikzpicture}[b/.style={draw, rounded corners, align=center, font=\small,
+        minimum height=1cm, text width=4.2cm}]
+    \node[b, fill=blue!5] (in) {User: ``My \textbf{boyfriend} made me come here.''};
+    \node[b, fill=red!10, right=0.8cm of in] (r) {Rule: \texttt{my X made me Y}\\
+          $\rightarrow$ \texttt{Your X made you Y?}};
+    \node[b, fill=green!8, right=0.8cm of r] (out) {ELIZA: ``Your \textbf{boyfriend} made you come here?''};
+    \draw[-Latex, thick] (in) -- (r);
+    \draw[-Latex, thick] (r) -- (out);
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item No understanding at all: only patterns, and swapping \textit{my} $\rightarrow$ \textit{your}, \textit{me} $\rightarrow$ \textit{you}
+    \item When no rule matches: a generic answer (``Tell me more\dots'', ``Why do you ask?'')
+  \end{itemize}
+  \yourturn{Write one ELIZA rule for: ``I am sad because of my exams.''}
+\end{frame}
+
+\begin{frame}{The ELIZA effect}
+  \scriptsize
+  \textbf{vp}: Do you think that I can use the computer this morning?\\
+  \textbf{eliza}: Why do you ask?\\
+  \textbf{vp}: I might be able to make some additional telecom sales.\\
+  \textbf{eliza}: Why aren't you so sure?\\
+  \textbf{vp}: My prospective customers have never seen a demonstration of the system.\\
+  \textbf{eliza}: Does this mean very much to you?\\
+  \textbf{vp}: Of course it does.\\
+  \textbf{eliza}: You seem very positive about that.\\
+  \textbf{vp}: This is ridiculous.\\
+  \textbf{eliza}: What do you mean, this is ridiculous?\\
+  \textbf{vp}: Is there any reason why I can't use the computer now?\\
+  \textbf{eliza}: Tell me more about your prospective customers.
+
+  \vspace{0.2cm}
+  \footnotesize
+  \textit{The vice-president thought he was chatting with an employee, and later called him to ask
+  why he was being so irritating. The employee could not stop laughing.}
+
+  \vspace{0.1cm}
+  \begin{alertblock}{The ELIZA effect}
+    We tend to attribute understanding to a machine that only produces fluent text.
+    \textbf{Still true with today's chatbots!}
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{From ELIZA to ChatGPT: a teaser}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{itemize}\small
+      \item Today: \textbf{encoder--decoder} neural networks with \textbf{attention}
+      \item The encoder reads the input, the decoder writes the output word by word
+      \item Attention lets the decoder ``look back'' at the useful input words
+      \item \textbf{ELMo}, \textbf{BERT}, then \textbf{GPT}: representations of words \textit{in context}
+    \end{itemize}
+    \vspace{0.2cm}
+    \centering
+    \includegraphics[height=0.25\textheight]{figures/elmo-bert.jpeg}
+    \column{0.5\textwidth}\centering
+    \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{figures/encoder-decoder.png}\\
+    \scriptsize Source: \url{https://smerity.com/articles/2016/google_nmt_arch.html}
+  \end{columns}
+  \vspace{0.3cm}
+  \centering
+  \textit{We will open these boxes in Lectures 5 and 6.}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Wrap-up and hands-on}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{What to remember}
+  \begin{itemize}
+    \item NLP = methods that let computers \textbf{understand, interpret, classify, and generate} text
+    \item Even ``counting words'' requires decisions: \textbf{tokenisation}
+    \item Language is hard for computers: \textbf{ambiguity, variation, coreference, context, noise}
+    \item Two approaches: \textbf{rules} (rationalist) and \textbf{learning from data} (empiricist);
+          today mostly the second
+    \item Many applications: search, classification, extraction, QA, summarisation,
+          translation, chatbots
+    \item Fluent output $\neq$ understanding (\textbf{the ELIZA effect})
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Now: hands-on (TD1)}
+  \textbf{TD1: first contact with a text}, \textit{Les Trois Mousquetaires} (A.~Dumas, 1844)
+  \vspace{0.2cm}
+  \begin{enumerate}
+    \item Download a whole novel in one line of Python
+    \item Count its words\dots\ and discover it is not so simple
+    \item Who is the real hero? Count and plot the characters across the novel
+    \item Build a concordance and explore an ambiguous word
+    \item Let ready-made models find entities, sentiment, translations\dots\ and catch their mistakes
+    \item Make a language model guess the musketeers' motto
+  \end{enumerate}
+  \vspace{0.2cm}
+  \begin{exampleblock}{Open it in Google Colab}
+    \small \texttt{td/TD1-first-contact-with-text.ipynb}\quad
+    What you don't finish in class is your \textbf{homework}.
+  \end{exampleblock}
+\end{frame}
+
+\end{document}
