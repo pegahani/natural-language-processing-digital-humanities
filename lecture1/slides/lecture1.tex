@@ -117,7 +117,6 @@
       \item easiest: \textbf{Google Colab} (nothing to install), or
       \item install Python + Jupyter on your computer
     \end{itemize}
-    \item Every TD you don't finish in class becomes a homework
   \end{itemize}
 \end{frame}
 
@@ -281,53 +280,18 @@
     \item The Unix program \texttt{wc} counts the \textbf{bytes}, \textbf{lines} and \textbf{words} of a file.
     \item Counting bytes and lines: ordinary \textbf{data processing}.
     \item Counting \textbf{words}: you need to know \textit{what a word is}
-          $\rightarrow$ this is already \textbf{language processing}!
+          $\rightarrow$ this is already \textbf{language processing}.
   \end{itemize}
   \vspace{0.3cm}
   \yourturn{How many words are in this sentence?\\[0.15cm]
     \centering \large ``L'homme d'aujourd'hui vit à New York depuis 2 ans, n'est-ce pas ?''}
-\end{frame}
-
-\begin{frame}{Let's count: it depends on the rules!}
-  \centering
-  ``L'homme d'aujourd'hui vit à New York depuis 2 ans, n'est-ce pas ?''
+  \pause
   \vspace{0.3cm}
 
-  \small
-  \begin{tabular}{p{3.3cm}p{9.5cm}c}
-    \toprule
-    \textbf{Rule} & \textbf{Result} & \textbf{Count}\\
-    \midrule
-    Split on spaces &
-      \texttt{L'homme | d'aujourd'hui | vit | à | New | York | depuis | 2 | ans, | n'est-ce | pas | ?} & 12\\[0.2cm]
-    Split on spaces \emph{and} punctuation &
-      \texttt{L | homme | d | aujourd | hui | vit | à | New | York | depuis | 2 | ans | n | est | ce | pas} & 16\\[0.2cm]
-    A French tokenizer &
-      \texttt{L' | homme | d' | aujourd'hui | vit | à | New | York | depuis | 2 | ans | , | n' | est | -ce | pas | ?} & 17\\[0.2cm]
-    What a human means &
-      \texttt{l'homme | d'aujourd'hui | vit | à | New~York | depuis | 2 | ans | n'est-ce~pas} & 9?\\
-    \bottomrule
-  \end{tabular}
-  \vspace{0.3cm}
-
-  \normalsize
+  It depends on the rules: \textbf{12}, \textbf{16}, \textbf{17}\dots\ or \textbf{9} words?
   The units we cut text into are called \textbf{tokens}.
   Choosing them is the first decision of every NLP pipeline.
-  \hfill \textit{You will try this in the TD.}
-\end{frame}
-
-\begin{frame}{Real corpora are annotated}
-  \begin{columns}
-    \column{0.45\textwidth}
-    \begin{itemize}
-      \item A \textbf{corpus} = a collection of texts gathered for a study
-      \item Corpora are often \textbf{annotated}: tokens, speakers, pauses, parts of speech, entities, \dots
-      \item Example on the right: a transcribed spoken French conversation, in XML,
-            one \texttt{<token>} per word, with pauses and overlaps
-    \end{itemize}
-    \column{0.5\textwidth}\centering
-      \includegraphics[height=0.75\textheight]{./figures/token.png}
-  \end{columns}
+  \par\hfill \textit{You will build them yourselves in the TD.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -416,27 +380,45 @@
 \end{frame}
 
 \begin{frame}{Big data: volume, velocity, variety}
-  \begin{columns}
-    \column{0.45\textwidth}
-    \begin{itemize}
+  \begin{columns}[T]
+    \column{0.28\textwidth}
+    \begin{itemize}\small
       \item \textbf{V}olume: huge amounts
       \item \textbf{V}elocity: produced continuously
       \item \textbf{V}ariety: text, images, video, audio, tags, \dots
     \end{itemize}
-    \vspace{0.3cm}
-    Orders of magnitude:
-    \begin{itemize}\small
+    \vspace{0.2cm}
+    \small Orders of magnitude:
+    \begin{itemize}\scriptsize
       \item Wikipedia: $> 60$ million articles in $> 300$ languages
       \item Google: $> 5$ trillion searches per year
       \item Gallica: $> 10$ million digitised documents
     \end{itemize}
-    \column{0.55\textwidth}\centering
+    \column{0.31\textwidth}\centering
       \includegraphics[width=\textwidth]{figures/anual_size_data.png}\\
-      \scriptsize Forecast made in 2018. 1 zettabyte $= 10^{21}$ bytes.
+      \tiny Forecast made in 2018 (IDC / Seagate).\\
+      1 zettabyte $= 10^{21}$ bytes.
+    \column{0.41\textwidth}\centering
+      \includegraphics[width=\textwidth,height=0.64\textheight,keepaspectratio]{figures/all-the-worlds-data-2026.jpg}\\
+      \tiny Hinrich Foundation \& Visual Capitalist (data: Avison Young). ``p'' = projection.
   \end{columns}
   \vspace{0.2cm}
   \centering
   No human can read all this $\Rightarrow$ we need computers to help us \textbf{read}.
+\end{frame}
+
+\begin{frame}{Real corpora are annotated}
+  \begin{columns}
+    \column{0.45\textwidth}
+    \begin{itemize}
+      \item A \textbf{corpus} = a collection of texts gathered for a study
+      \item Corpora are often \textbf{annotated}: tokens, speakers, pauses, parts of speech, entities, \dots
+      \item Example on the right: a transcribed spoken French conversation, in XML,
+            one \texttt{<token>} per word, with pauses and overlaps
+    \end{itemize}
+    \column{0.5\textwidth}\centering
+      \includegraphics[height=0.75\textheight]{./figures/token.png}
+  \end{columns}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -523,7 +505,7 @@
     \begin{itemize}\small
       \item ``mdr'', ``ptdr'' = laughing
       \item ``jsp'' = je sais pas
-      \item ``trooop bien !!!''
+      \item ``trooop bien''
     \end{itemize}
   \end{columns}
   \vspace{0.5cm}
@@ -544,7 +526,7 @@
   \pause
   \begin{itemize}
     \item Changing \textbf{one word} changes what ``it'' refers to.
-    \item To answer, you need to know how trophies and suitcases work!
+    \item To answer, you need to know how trophies and suitcases work.
     \item Finding what a pronoun refers to is called \textbf{coreference resolution}.
   \end{itemize}
   \vspace{0.3cm}
@@ -581,8 +563,8 @@
   \pause
   \vspace{0.2cm}
   \begin{itemize}
-    \item Same words $\rightarrow$ \textbf{A = B}, but the meaning is opposite!
-    \item Same meaning $\rightarrow$ \textbf{A = C}, but no word in common!
+    \item Same words $\rightarrow$ \textbf{A = B}, but the meaning is opposite.
+    \item Same meaning $\rightarrow$ \textbf{A = C}, but no word in common.
   \end{itemize}
   \vspace{0.2cm}
   \begin{exampleblock}{Take-away}
@@ -675,12 +657,12 @@
     \item Results can also be grouped into topics (clustering):
   \end{itemize}
   \centering
-  \includegraphics[height=0.3\textheight]{figures/search_interface.png}\\
+  \includegraphics[height=0.42\textheight]{figures/search_interface.png}\\
   \scriptsize \hfill \textit{How search engines work in detail: Lecture 7.}
 \end{frame}
 
 \begin{frame}{Text classification and sentiment analysis}
-  \inout{``Ce film n'est pas mauvais du tout, je le recommande !''}
+  \inout{``Ce film n'est pas mauvais du tout, je le recommande.''}
         {Sentiment classifier}
         {\textbf{positive} (0.93)}
   \begin{columns}
@@ -753,9 +735,9 @@
 \end{frame}
 
 \begin{frame}{Machine translation}
-  \inout{``Tous pour un, un pour tous !''}
+  \inout{``Tous pour un, un pour tous.''}
         {Translation model}
-        {``All for one, one for all!''}
+        {``All for one, one for all.''}
   \begin{itemize}\small
     \item Word-by-word substitution rarely works: we must translate whole phrases
     \item Some words have no equivalent; many words have several meanings
@@ -784,7 +766,7 @@
   \small
   \begin{itemize}
     \item An early chatbot based on \textbf{pattern matching} and scripted rules
-          (a rationalist system!)
+          (a rationalist system)
     \item It imitates a psychotherapist:
   \end{itemize}
   \scriptsize
@@ -848,7 +830,7 @@
   \vspace{0.1cm}
   \begin{alertblock}{The ELIZA effect}
     We tend to attribute understanding to a machine that only produces fluent text.
-    \textbf{Still true with today's chatbots!}
+    \textbf{Still true with today's chatbots.}
   \end{alertblock}
 \end{frame}
 
@@ -894,16 +876,16 @@
   \textbf{TD1: first contact with a text}, \textit{Les Trois Mousquetaires} (A.~Dumas, 1844)
   \vspace{0.2cm}
   \begin{enumerate}
-    \item Download a whole novel in one line of Python
+    \item Download a whole novel, look at its encoding and keep only the text
     \item Count its words\dots\ and discover it is not so simple (with your first regular expressions)
-    \item Who is the real hero? Count and plot the characters across the novel
-    \item Build a concordance and explore an ambiguous word
+    \item Who is the real hero? Count the characters and plot them chapter by chapter
+    \item Read a concordance of an ambiguous word and annotate its meanings by hand
     \item Let ready-made models find entities and sentiment\dots\ and catch their mistakes
   \end{enumerate}
   \vspace{0.2cm}
   \begin{exampleblock}{Open it in Google Colab}
     \small \texttt{td/TD1-first-contact-with-text.ipynb}\quad
-    What you don't finish in class is your \textbf{homework}.
+    At the end: an optional \textbf{homework}, the same analysis on a book of your choice.
   \end{exampleblock}
 \end{frame}
 

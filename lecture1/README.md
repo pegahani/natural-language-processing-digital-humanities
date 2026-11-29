@@ -18,7 +18,7 @@
 |---|---|---|
 | 10' | Welcome: goals, session format, evaluation, course contents, resources | |
 | 20' | What is NLP? Definitions, rules vs data, `wc` example, tokens | Warm-up question; "how many words?" sentence |
-| 15' | Where does text come from? Sources, screenshots, OCR, big data | "Find the 6 OCR problems" |
+| 15' | Where does text come from? Sources, screenshots, OCR, big data, annotated corpora | "Find the 6 OCR problems" |
 | 20' | Why is NLP hard? Ambiguity, variation, coreference, context, similarity | One "Your turn" per difficulty |
 | 5' | A short history: from rules to data | |
 | 20' | Applications: each with an input → output example | Obama question; write an ELIZA rule |
