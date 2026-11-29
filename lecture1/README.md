@@ -30,13 +30,13 @@ The slides use `\pause` on a few "Your turn" slides so that answers appear only 
 A guided exploration of *Les Trois Mousquetaires*, mirroring the lecture:
 
 1. Download the novel; see an encoding error; strip the Gutenberg header
-2. Tokenisation: `split()` vs. regex (students write their own) vs. spaCy, on one sentence and on the whole novel
+2. A short introduction to regular expressions (building blocks + 3 small exercises), then tokenisation: `split()` vs. regex (students build their own, step by step) vs. spaCy, on one sentence and on the whole novel
 3. Character counts: the `d'Artagnan` = 0 surprise (typographic apostrophe), "one person, many names", per-chapter plots (distant reading)
-4. Concordance of *pièce(s)*: 21 occurrences, 7 senses in the novel, with hand annotation
-5. Ready-made models: spaCy NER, Hugging Face sentiment (+ Milady vs. Constance mini-study), translation round trip ⭐, CamemBERT fill-mask ⭐
-6. Wrap-up questions, then **Homework 1**: the same analysis on a book of the student's choice (graded on 20)
+4. Concordance of *pièce(s)*: 21 occurrences, 7 senses in the novel, with hand annotation (10 lines in class)
+5. Ready-made models: spaCy NER, Hugging Face sentiment (+ Milady vs. Constance mini-study ⭐)
+6. Wrap-up questions, then **Homework 1**: the same analysis on a book of the student's choice (optional, not graded)
 
-**Runs on Google Colab.** The first cell installs spaCy and its French model. The Hugging Face models are about 2 GB in total and download on first use (a few minutes on Colab).
+**Runs on Google Colab.** The first cell installs spaCy and its French model. The Hugging Face sentiment model (~700 MB) downloads on first use (a minute or two on Colab).
 
 Project Gutenberg is sometimes down for maintenance. The notebook then tries two mirrors; if all of them fail, students upload `td/data/les-trois-mousquetaires.txt` into Colab's *Files* panel.
 
